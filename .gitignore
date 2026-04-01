@@ -1,0 +1,8 @@
+/target
+/guest/target
+*.wtns
+*.zkey
+*.ptau
+*.r1cs
+node_modules/
+.DS_Store

@@ -1,0 +1,18 @@
+[package]
+name = "guest"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+guest = []
+compute_advice = []
+
+[dependencies]
+jolt = { package = "jolt-sdk", git = "https://github.com/a16z/jolt", features = ["guest-std", "stdout"] }
+sha2 = "0.10"
+blake2 = "0.10"
+ruint = "1.12.4"
+
+# For Jolt inline acceleration (replace sha2/blake2 standard crates):
+# jolt-inlines-sha2 = { git = "https://github.com/a16z/jolt" }
+# jolt-inlines-blake2 = { git = "https://github.com/a16z/jolt" }

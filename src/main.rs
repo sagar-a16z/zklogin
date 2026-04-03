@@ -4,8 +4,8 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 use std::time::Instant;
 use tracing::info;
 
-// Re-use guest utilities on the host side
-use guest::base64url_encode_no_pad;
+// Re-use utilities from the shared oauth-verify crate
+use oauth_verify::base64url::base64url_encode_no_pad;
 
 fn internal_hash_host(data: &[u8]) -> [u8; 32] {
     use blake2::Blake2b512;
@@ -156,8 +156,9 @@ pub fn main() {
         guest::preprocess_shared_zklogin_verify(&mut program).expect("shared preprocess failed");
     let prover_prep = guest::preprocess_prover_zklogin_verify(shared.clone());
     let verifier_setup = prover_prep.generators.to_verifier_setup();
+    let blindfold_setup = prover_prep.blindfold_setup();
     let verifier_prep =
-        guest::preprocess_verifier_zklogin_verify(shared, verifier_setup, None);
+        guest::preprocess_verifier_zklogin_verify(shared, verifier_setup, Some(blindfold_setup));
 
     let prove = guest::build_prover_zklogin_verify(program, prover_prep);
     let verify = guest::build_verifier_zklogin_verify(verifier_prep);
@@ -180,7 +181,16 @@ pub fn main() {
     let prove_time = t.elapsed();
     info!("Prover time: {:.2}s", prove_time.as_secs_f64());
 
-    // ── 7. Decode and display outputs ─────────────────────────────────
+    // ── 7. Measure and write proof ────────────────────────────────────
+    {
+        use jolt_sdk::Serializable;
+        let proof_size = proof.size().expect("proof size");
+        info!("Proof size: {} bytes ({:.1} KB)", proof_size, proof_size as f64 / 1024.0);
+        proof.save_to_file("proof.bin").expect("write proof.bin");
+        info!("Written proof.bin");
+    }
+
+    // ── 8. Decode and display outputs ─────────────────────────────────
     assert!(output.len() == 128, "expected 128-byte output");
     let out_all_hash = &output[0..32];
     let out_addr_seed = &output[32..64];

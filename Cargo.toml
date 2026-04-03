@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [workspace]
-members = ["guest"]
+members = ["guest", "oauth-verify"]
 
 [profile.release]
 debug = 1
@@ -12,12 +12,13 @@ codegen-units = 1
 lto = "fat"
 
 [dependencies]
-jolt-sdk = { git = "https://github.com/a16z/jolt", features = ["host"] }
+jolt-sdk = { git = "https://github.com/a16z/jolt", features = ["host", "zk"] }
 guest = { path = "./guest" }
 sha2 = { version = "0.10", features = ["oid"] }
 blake2 = "0.10"
 rsa = "0.9"
 ruint = "1.12.4"
+oauth-verify = { path = "./oauth-verify" }
 base64 = "0.22"
 rand = "0.8"
 tikv-jemallocator = "0.6"

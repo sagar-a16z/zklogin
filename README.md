@@ -10,7 +10,7 @@ Given a JWT from an OAuth provider (Google, Apple, etc.), proves:
 
 Test data uses the same Google OAuth JWT claims (iss, sub, aud) as the [kzero-circuit](https://github.com/kzero-xyz/kzero-circuit) Circom test suite for parity.
 
-## Performance (Apple M4, single-threaded)
+## Performance (Apple M4)
 
 | Metric | Value |
 |---|---|
